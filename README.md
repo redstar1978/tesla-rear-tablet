@@ -6,6 +6,20 @@ Die App spricht **direkt per Bluetooth (BLE) mit dem Auto** – über Teslas off
 
 > Privates Hobbyprojekt, nicht mit Tesla verbunden. Nutzung auf eigene Gefahr.
 
+## Screenshots
+
+| Startbildschirm (hell) | Startbildschirm (dunkel) |
+|---|---|
+| ![Startbildschirm hell](docs/screenshots/home_light.png) | ![Startbildschirm dunkel](docs/screenshots/home_dark.png) |
+| **Sitzheizung – Vogelperspektive** | **Sitzheizung (dunkel)** |
+| ![Sitzheizung](docs/screenshots/seats_light.png) | ![Sitzheizung dunkel](docs/screenshots/seats_dark.png) |
+| **Klima mit „Klima halten“** | **Klima (dunkel)** |
+| ![Klima](docs/screenshots/climate_light.png) | ![Klima dunkel](docs/screenshots/climate_dark.png) |
+| **Medien** | **Spotify-Suche** |
+| ![Medien](docs/screenshots/media_light.png) | ![Spotify-Suche](docs/screenshots/search_light.png) |
+
+*Titel, Cover und Suchergebnisse sind unkenntlich gemacht.*
+
 ## Funktionen
 
 - **Sitzheizung** hinten links / Mitte / rechts (3 → 2 → 1 → aus), Anzeige aller fünf Sitze in einer 3D-Vogelperspektive
