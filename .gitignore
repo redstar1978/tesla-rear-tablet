@@ -1,0 +1,11 @@
+# Private Konfiguration und Notizen
+fond/config.properties
+PROJEKT.md
+# Build-Ergebnisse
+fond/build/
+diag/build/
+*.apk
+ttysniff/ttysniff
+render/*.png
+# Entwicklerwerkzeug mit fest eingetragener VIN
+diag/
