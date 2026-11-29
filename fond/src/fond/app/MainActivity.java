@@ -206,12 +206,12 @@ public class MainActivity extends Activity implements Car.UI {
         dock.addView(new View(this), wt(1));
         dock.addView(glyph(dark ? Glyph.SUN : Glyph.MOON, 15, DOCK_ICON, v -> { override = dark ? 1 : 2; overrideFor = night(); restyle(); }), w(dp(110), -1));
         dock.addView(new View(this), wt(1));
-        dock.addView(glyph(Glyph.LEFT, 11, DOCK_ICON, v -> stepVolume(-2)), w(dp(64), -1));
+        dock.addView(repeating(glyph(Glyph.LEFT, 11, DOCK_ICON, null), () -> stepVolume(-VOL_STEP)), w(dp(64), -1));
         LinearLayout vc = col(); vc.setGravity(Gravity.CENTER);
         vc.addView(glyph(Glyph.SPEAKER, 13, DOCK_ICON, null), w(dp(80), dp(40)));
         volText = text("", 13, DOCK_ICON, REG); volText.setGravity(Gravity.CENTER); vc.addView(volText, w(dp(80), -2));
         dock.addView(vc, w(dp(80), -1));
-        dock.addView(glyph(Glyph.RIGHT, 11, DOCK_ICON, v -> stepVolume(2)), w(dp(64), -1));
+        dock.addView(repeating(glyph(Glyph.RIGHT, 11, DOCK_ICON, null), () -> stepVolume(VOL_STEP)), w(dp(64), -1));
         root.addView(dock, at(0, 690, 1280, 110));
         render();
         return root;
@@ -316,9 +316,9 @@ public class MainActivity extends Activity implements Car.UI {
         ctl.addView(glyph(Glyph.NEXT, 18, ICON, v -> run(() -> car.mediaNext(), () -> { })), wt(1));
         info.addView(ctl, m(w(-1, dp(96)), 0, 6, 0, 0));
         LinearLayout vol = row(); vol.setBackground(round(CARD2, dp(14)));
-        vol.addView(glyph(Glyph.MINUS, 13, ICON, v -> stepVolume(-2)), w(dp(96), -1));
+        vol.addView(repeating(glyph(Glyph.MINUS, 13, ICON, null), () -> stepVolume(-VOL_STEP)), w(dp(96), -1));
         mVol = text("–", 22, TXT, REG); mVol.setGravity(Gravity.CENTER); vol.addView(mVol, new LinearLayout.LayoutParams(0, -2, 1));
-        vol.addView(glyph(Glyph.PLUS, 13, ICON, v -> stepVolume(2)), w(dp(96), -1));
+        vol.addView(repeating(glyph(Glyph.PLUS, 13, ICON, null), () -> stepVolume(VOL_STEP)), w(dp(96), -1));
         info.addView(vol, m(w(-1, dp(70)), 0, 4, 0, 0));
         body.addView(info, new LinearLayout.LayoutParams(0, -2, 1));
         card.addView(body, new LinearLayout.LayoutParams(-1, 0, 1));
@@ -527,11 +527,26 @@ public class MainActivity extends Activity implements Car.UI {
         state.driverSet = state.passengerSet = pendingTemp; holdUntil = System.currentTimeMillis() + 5000; render();
         h.removeCallbacks(sendTemp); h.postDelayed(sendTemp, 600);
     }
+    /** Eine ganze Stufe auf Teslas Lautstärkeskala = 3 Feinschritte à 1/3. */
+    static final int VOL_STEP = 3;
+    /** Tippen löst einmal aus, Gedrückthalten wiederholt (nach 400 ms alle 180 ms). */
+    View repeating(View v, Runnable action) {
+        final Runnable[] loop = new Runnable[1];
+        loop[0] = () -> { action.run(); h.postDelayed(loop[0], 180); };
+        v.setOnTouchListener((view, e) -> {
+            switch (e.getAction()) {
+                case MotionEvent.ACTION_DOWN: view.setPressed(true); action.run(); h.postDelayed(loop[0], 400); return true;
+                case MotionEvent.ACTION_UP: case MotionEvent.ACTION_CANCEL: view.setPressed(false); h.removeCallbacks(loop[0]); return true;
+            }
+            return true;
+        });
+        return v;
+    }
     void stepVolume(int steps) {
         pendingVol += steps;
-        if (!Float.isNaN(state.volume)) state.volume = Math.max(0, state.volume + steps / 3f);
+        if (!Float.isNaN(state.volume)) state.volume = Math.max(0, Math.min(Float.isNaN(state.volumeMax) ? 11 : state.volumeMax, state.volume + steps / 3f));
         holdUntil = System.currentTimeMillis() + 5000; render();
-        h.removeCallbacks(sendVol); h.postDelayed(sendVol, 500);
+        h.removeCallbacks(sendVol); h.postDelayed(sendVol, 450);
     }
 
     final Runnable poll = new Runnable() { @Override public void run() {
